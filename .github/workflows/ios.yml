@@ -350,6 +350,14 @@ jobs:
           path: xcode-build.log
           retention-days: 7
           if-no-files-found: ignore
+      - name: Preserve deployment target verification
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios15-deployment-report
+          path: ios-build-version.log
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Check the distributable carries no Mojang files
         run: |
           python3 - <<'PY'
