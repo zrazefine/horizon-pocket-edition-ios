@@ -5,7 +5,7 @@ run-name: iOS · ${{ inputs.mods && format('native mods {0} · ', inputs.mods) |
 #   ipa: `horizon-ios-game` cross-compiled for aarch64-apple-ios and linted; the game files Starling's
 #        Android app prepares with Java, prepared here (tools/ios_prepare.py) and proved to come back on
 #        the phone file for file; the app bundled and checked to carry none of Mojang's files. The
-#        unsigned .ipa is kept only when dispatched with `deliver`.
+#        unsigned .ipa is kept on pushes and when dispatched with `deliver`.
 #   simulator: the same game for the iOS Simulator, started there and checked to get through its start.
 # Dispatched with `mods`, both build the game with those native mods compiled in (docs/ios.md): an
 # iPhone runs no code its app did not ship with, so a native mod is part of the app itself.
@@ -20,7 +20,7 @@ on:
       deliver:
         description: Make and keep the unsigned .ipa
         type: boolean
-        default: false
+        default: true
       mods:
         description: "Native mods to build in (ids, spaces or commas: wrench fps_overlay); keeps the .ipa"
         type: string
@@ -78,7 +78,7 @@ env:
   CARGO_INCREMENTAL: "0"
   CARGO_TERM_COLOR: never
   # The app's own minimum (project.yml); rustc and cc read it.
-  IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+  IPHONEOS_DEPLOYMENT_TARGET: "15.0"
   # Where the app builds itself again with native mods (game/native_builds_ios.rs): this
   # repository's ios workflow, on this branch.
   HORIZON_IOS_REPO: ${{ github.repository }}
@@ -293,6 +293,10 @@ jobs:
             CONFIGURATION_BUILD_DIR="$PWD/build-ios" \
             build > xcode-build.log 2>&1 || { tail -80 xcode-build.log; exit 1; }
           app=build-ios/HorizonPE.app
+          # Verify the bundled executable, not just the plist, targets iOS 15.
+          test "$(plutil -extract MinimumOSVersion raw "$app/Info.plist")" = "15.0"
+          xcrun vtool -show-build "$app/HorizonPE" | tee ios-build-version.log
+          python3 -c 'import re,sys; v=re.findall(r"^\s*minos\s+(\d+(?:\.\d+)*)",open(sys.argv[1]).read(),re.M); assert v and all(tuple(map(int,x.split("."))) <= (15,0,0) for x in v), v' ios-build-version.log
           # The version project.yml sets, as iOS and the sideloading apps will show it.
           shown=$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")
           id=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
@@ -367,7 +371,7 @@ jobs:
           print(f'{len(names)} entries, none of them Mojang files')
           PY
       - uses: actions/upload-artifact@v4
-        if: ${{ inputs.deliver || inputs.mods || inputs.catalog_mods }}
+        if: ${{ github.event_name == 'push' || inputs.deliver || inputs.mods || inputs.catalog_mods }}
         with:
           name: ${{ inputs.artifact || format('horizon-pe-ios-{0}{1}', github.run_number, (inputs.mods || inputs.catalog_mods) && '-native-mods' || '') }}
           path: HorizonPE-iOS-unsigned.ipa

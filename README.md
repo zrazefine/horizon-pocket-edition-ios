@@ -1,3 +1,5 @@
+> **Experimental iOS 15 fork:** the deployment target is lowered to iOS 15.0. Runtime compatibility, especially on A9/A10 devices, is not yet verified. The release links below are upstream iOS 16+ builds. For this fork's unsigned test IPA, see [Actions → ios](https://github.com/zrazefine/horizon-pocket-edition-ios/actions/workflows/ios.yml).
+
 <h1 align="center">Horizon Pocket Edition</h1>
 
 <p align="center"><b>Minecraft: Java Edition 26.3 on iPhone and iPad.</b><br>Native. No Java, no emulation.</p>
