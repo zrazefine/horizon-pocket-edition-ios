@@ -197,9 +197,10 @@ jobs:
         run: |
           bash tools/ci/rustup_install.sh --profile minimal --component clippy --target "$IOS_TARGET"
           rustc --version
+          rustc --target "$IOS_TARGET" --print deployment-target
       - uses: Swatinem/rust-cache@v2
         with:
-          shared-key: ios-${{ env.IOS_TARGET }}
+          shared-key: ios15-${{ env.IOS_TARGET }}
           # Keep what compiled even when the game itself did not, so the next run starts there.
           cache-on-failure: true
           # A build with mods reads the plain build's cache and keeps none of its own.
@@ -295,8 +296,7 @@ jobs:
           app=build-ios/HorizonPE.app
           # Verify the bundled executable, not just the plist, targets iOS 15.
           test "$(plutil -extract MinimumOSVersion raw "$app/Info.plist")" = "15.0"
-          xcrun vtool -show-build "$app/HorizonPE" | tee ios-build-version.log
-          python3 -c 'import re,sys; v=re.findall(r"^\s*minos\s+(\d+(?:\.\d+)*)",open(sys.argv[1]).read(),re.M); assert v and all(tuple(map(int,x.split("."))) <= (15,0,0) for x in v), v' ios-build-version.log
+          bash tools/ci/check-ios-bundle.sh "$app" 15.0 | tee ios-build-version.log
           # The version project.yml sets, as iOS and the sideloading apps will show it.
           shown=$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")
           id=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
@@ -373,7 +373,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ github.event_name == 'push' || inputs.deliver || inputs.mods || inputs.catalog_mods }}
         with:
-          name: ${{ inputs.artifact || format('horizon-pe-ios-{0}{1}', github.run_number, (inputs.mods || inputs.catalog_mods) && '-native-mods' || '') }}
+          name: ${{ inputs.artifact || format('horizon-pe-ios15-{0}{1}', github.run_number, (inputs.mods || inputs.catalog_mods) && '-native-mods' || '') }}
           path: HorizonPE-iOS-unsigned.ipa
           retention-days: ${{ inputs.retention || 30 }}
           if-no-files-found: error
@@ -404,12 +404,13 @@ jobs:
           rustc --version
       - uses: Swatinem/rust-cache@v2
         with:
-          shared-key: ios-lint-${{ env.IOS_TARGET }}
+          shared-key: ios15-lint-${{ env.IOS_TARGET }}
           cache-on-failure: true
       - name: Lint the game for iOS
         run: |
+          set -o pipefail
           cargo clippy --keep-going --target "$IOS_TARGET" -p horizon-ios-game \
-            --message-format short 2>&1 | tee clippy.log || true
+            --message-format short 2>&1 | tee clippy.log
           if grep -E '^(crates|launcher)/[^:]+:[0-9]+:[0-9]+: (warning|error)' clippy.log; then
             echo '::error::clippy found the problems above in the game'
             exit 1

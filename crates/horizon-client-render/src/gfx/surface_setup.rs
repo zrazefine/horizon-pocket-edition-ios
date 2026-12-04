@@ -123,6 +123,14 @@ pub(super) async fn open_adapter(
     ray_query::note_offer(adapter);
     let info = adapter.get_info();
     let limits = adapter.limits();
+    #[cfg(target_os = "ios")]
+    log::info!(
+        "Horizon renderer: iOS GPU {} ({:?}), inter-stage limit {}, texture layers {}",
+        info.name,
+        info.backend,
+        limits.max_inter_stage_shader_variables,
+        limits.max_texture_array_layers
+    );
     if let Err(e) = check_layers(adapter, layers) {
         return Err(AdapterFailure::Failed(format!("{name}: {e}")));
     }

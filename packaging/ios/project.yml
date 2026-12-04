@@ -72,6 +72,7 @@ targets:
             echo "Horizon PE: using the game Cargo already built (HORIZON_GAME_PREBUILT)."
             exit 0
           fi
+          export IPHONEOS_DEPLOYMENT_TARGET="${IPHONEOS_DEPLOYMENT_TARGET:-15.0}"
           cargo build --release --target "$IOS_TARGET" -p horizon-ios-game
     postCompileScripts:
       - name: Put the Rust game and the app's assets in the bundle

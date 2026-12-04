@@ -186,9 +186,16 @@ pub fn install() {
         thermal_headroom,
     });
     if let Some(ram) = horizon_gamecontroller::physical_memory() {
-        // Every Apple chip iOS 16 runs on clocks its fast cores at 2.39 GHz or more, and every
-        // one in a device with 7 GB or more at 3.2 GHz or more: the memory decides the tier.
-        let mhz = if ram >= 7 << 30 { 3200 } else { 2390 };
+        // The iOS 15 port also runs on older, memory-constrained devices. These are
+        // conservative tier estimates, not measured CPU clock speeds.
+        let mhz = if ram >= 7 << 30 {
+            3200
+        } else if ram < 3 << 30 {
+            1800
+        } else {
+            2390
+        };
+        log::info!("Horizon: iOS device memory {ram} bytes; estimated performance clock {mhz} MHz");
         crate::system_stats::set_device(ram, mhz);
     }
 }

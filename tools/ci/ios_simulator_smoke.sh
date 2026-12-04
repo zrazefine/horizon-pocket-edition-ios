@@ -16,8 +16,16 @@ set -euo pipefail
 device=$(xcrun simctl list devices available -j | python3 -c '
 import json, sys
 devices = json.load(sys.stdin)["devices"]
-phones = [d for runtime, list_ in devices.items() if "iOS" in runtime for d in list_ if d["name"].startswith("iPhone")]
-print(phones[-1]["udid"] if phones else "")
+phones = [(runtime, d) for runtime, list_ in devices.items() if "iOS" in runtime for d in list_ if d["name"].startswith("iPhone")]
+# Prefer a real iOS 15 simulator when installed. Modern hosted runners may only have newer runtimes.
+legacy = [(runtime, d) for runtime, d in phones if "iOS-15-" in runtime]
+selected = (legacy or phones)
+if selected:
+    runtime, device = selected[-1]
+    print("Selected runtime: " + runtime, file=sys.stderr)
+    print(device["udid"])
+else:
+    print("")
 ')
 test -n "$device" || { echo '::error::no iPhone simulator on this machine'; exit 1; }
 if [ "${1:-}" = --boot ]; then
@@ -57,8 +65,8 @@ echo "::group::stderr.log"; cat "$logs/stderr.log" 2>/dev/null || true; echo "::
 echo "::group::latest.log"; cat "$logs/latest.log" 2>/dev/null || true; echo "::endgroup::"
 failed=0
 # The Simulator's GPU is not of Apple's family 4, so wgpu gives it 15 inter-stage shader variables
-# where every iPhone iOS 16 runs on (A11 and later) has 31: the renderer's pipelines stop there,
-# in the Simulator only. Any other panic is the app's.
+# A9/A10 phones can share that limit: a simulator stop is not proof of compatibility.
+# Keep upstream's simulator-only exception visible; real devices still require testing.
 simulator_limit='max_inter_stage_shader_variables` limit (15)'
 simulator_stop=0
 if grep -qF "$simulator_limit" "$logs/stderr.log" 2>/dev/null; then
