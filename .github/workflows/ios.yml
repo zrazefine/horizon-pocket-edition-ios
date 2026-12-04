@@ -183,7 +183,8 @@ jobs:
     # After the stage when there is one (a build without those mods has none).
     needs: stage
     if: ${{ !cancelled() && (needs.stage.result == 'success' || needs.stage.result == 'skipped') }}
-    runs-on: macos-15
+    # Intel host avoids the ARM runner acquisition outage; the phone binary is still ARM64.
+    runs-on: macos-15-intel
     timeout-minutes: 240
     env:
       IOS_TARGET: aarch64-apple-ios
