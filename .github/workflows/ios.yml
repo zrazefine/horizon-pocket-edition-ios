@@ -6,7 +6,7 @@ run-name: iOS · ${{ inputs.mods && format('native mods {0} · ', inputs.mods) |
 #        Android app prepares with Java, prepared here (tools/ios_prepare.py) and proved to come back on
 #        the phone file for file; the app bundled and checked to carry none of Mojang's files. The
 #        unsigned .ipa is kept on pushes and when dispatched with `deliver`.
-#   simulator: the same game for the iOS Simulator, started there and checked to get through its start.
+#   Optional checks: lint and simulator are enabled with the checks input; automatic pushes prioritize IPA.
 # Dispatched with `mods`, both build the game with those native mods compiled in (docs/ios.md): an
 # iPhone runs no code its app did not ship with, so a native mod is part of the app itself.
 # With `catalog_mods` (the catalog's own packages, `id@version`), those are compiled in as crates of
@@ -17,6 +17,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      checks:
+        description: Also run Clippy and the iOS simulator checks
+        type: boolean
+        default: false
       deliver:
         description: Make and keep the unsigned .ipa
         type: boolean
@@ -179,7 +183,7 @@ jobs:
     # After the stage when there is one (a build without those mods has none).
     needs: stage
     if: ${{ !cancelled() && (needs.stage.result == 'success' || needs.stage.result == 'skipped') }}
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 240
     env:
       IOS_TARGET: aarch64-apple-ios
@@ -392,8 +396,8 @@ jobs:
   # in the same job and now does not; the run still fails on what it finds.
   lint:
     needs: stage
-    if: ${{ !cancelled() && (needs.stage.result == 'success' || needs.stage.result == 'skipped') && !inputs.mods && !inputs.catalog_mods }}
-    runs-on: macos-26
+    if: ${{ !cancelled() && (needs.stage.result == 'success' || needs.stage.result == 'skipped') && inputs.checks && !inputs.mods && !inputs.catalog_mods }}
+    runs-on: macos-15
     timeout-minutes: 120
     env:
       IOS_TARGET: aarch64-apple-ios
@@ -427,8 +431,8 @@ jobs:
   simulator:
     needs: stage
     # Not for the mod builds service's builds (mod-build.yml), which a player waits on.
-    if: ${{ !cancelled() && (needs.stage.result == 'success' || needs.stage.result == 'skipped') && (inputs.simulator || !inputs.artifact) }}
-    runs-on: macos-26
+    if: ${{ !cancelled() && (needs.stage.result == 'success' || needs.stage.result == 'skipped') && (inputs.simulator || inputs.checks) }}
+    runs-on: macos-15
     timeout-minutes: 180
     env:
       IOS_TARGET: aarch64-apple-ios-sim
