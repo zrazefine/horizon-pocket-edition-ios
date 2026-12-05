@@ -148,6 +148,22 @@ pub fn install(style: MenuStyle) -> bool {
             face_hover: 0x555555,
             ..style.settings
         },
+        overlay: OverlayColours {
+            page: 0x0b0b0b,
+            backdrop_muted: 0xa6a6a6,
+            ink: 0xf5f5f5,
+            ink_soft: 0xc5c5c5,
+            rule: 0x3a3a3a,
+            accent: 0xf5f5f5,
+            on_accent: 0x111111,
+            lit: 0xe6e6e6,
+            lit_edge: 0xffffff,
+        },
+        sizes: Sizes {
+            radius: 16.0,
+            radius_plate: 18.0,
+            ..style.sizes
+        },
         ..style
     };
     STYLE.set(style).is_ok()

@@ -236,6 +236,11 @@ fn seg_dist(px: f32, py: f32, ax: f32, ay: f32, bx: f32, by: f32) -> f32 {
 
 fn icon_hit(icon: Icon, u: f32, v: f32) -> bool {
     match icon {
+        Icon::HorizonLogo if cfg!(target_os = "ios") => {
+            seg_dist(u, v, 0.20, 0.18, 0.80, 0.18) <= 0.09
+                || seg_dist(u, v, 0.80, 0.18, 0.20, 0.82) <= 0.09
+                || seg_dist(u, v, 0.20, 0.82, 0.80, 0.82) <= 0.09
+        }
         Icon::HorizonLogo => {
             let left_bar = seg_dist(u, v, 0.22, 0.16, 0.22, 0.84) <= 0.095;
             let right_bar = seg_dist(u, v, 0.78, 0.16, 0.78, 0.84) <= 0.095;
@@ -1972,6 +1977,49 @@ fn wordmark(atlas: &HudAtlas, batch: &mut HudBatch) {
     // Crisp vector H mark centered symmetrically above the wordmark
     let mark_s = (size * 0.62).clamp(28.0, 52.0);
     let mark_cy = (top - mark_s * 0.72).max(mark_s * 0.6);
+    if cfg!(target_os = "ios") {
+        ui.icon(
+            Icon::HorizonLogo,
+            cx - mark_s * 0.5,
+            mark_cy - mark_s * 0.5,
+            mark_s,
+            BOOT_TEXT,
+        );
+    } else {
+        draw_android_boot_mark(&mut ui, cx, mark_cy, mark_s);
+    }
+    let accent = active_theme().accent;
+    let name = if cfg!(target_os = "ios") {
+        "ZRAZEFINE"
+    } else {
+        "Starling"
+    };
+    let tagline = if cfg!(target_os = "ios") {
+        "Minecraft on iPhone and iPad, in Rust"
+    } else {
+        "Minecraft on Android, in Rust"
+    };
+
+    ui.text_centered(Face::SemiBold, size, cx, top, BOOT_TEXT, name);
+    let sub_y = top + size * 1.45 + small * 0.6;
+    ui.text_centered(Face::Mono, small, cx, sub_y, BOOT_LOG, tagline);
+
+    let prog_w = (size * 1.8).clamp(80.0, 140.0);
+    let prog_y = sub_y + small * 1.7;
+    ui.rounded(
+        cx - prog_w * 0.5,
+        prog_y,
+        prog_w,
+        4.0,
+        2.0,
+        color::with_alpha(BOOT_LOG, 0.28),
+    );
+    let pulse_w = prog_w * 0.56;
+    ui.rounded(cx - pulse_w * 0.5, prog_y, pulse_w, 4.0, 2.0, accent);
+    ui.finish();
+}
+
+fn draw_android_boot_mark(ui: &mut Ui<'_>, cx: f32, mark_cy: f32, mark_s: f32) {
     let bar_w = (mark_s * 0.14).max(3.0);
     let bar_h = (mark_s * 0.56).max(10.0);
     let off_x = mark_s * 0.18;
@@ -2000,32 +2048,6 @@ fn wordmark(atlas: &HudAtlas, batch: &mut HudBatch) {
         bar_w * 0.45,
         accent,
     );
-
-    ui.text_centered(Face::SemiBold, size, cx, top, BOOT_TEXT, "Starling");
-    let sub_y = top + size * 1.45 + small * 0.6;
-    ui.text_centered(
-        Face::Mono,
-        small,
-        cx,
-        sub_y,
-        BOOT_LOG,
-        "Minecraft on Android, in Rust",
-    );
-
-    // Symmetrical centered startup progress bar below the tagline
-    let prog_w = (size * 1.8).clamp(80.0, 140.0);
-    let prog_y = sub_y + small * 1.7;
-    ui.rounded(
-        cx - prog_w * 0.5,
-        prog_y,
-        prog_w,
-        4.0,
-        2.0,
-        color::with_alpha(BOOT_LOG, 0.28),
-    );
-    let pulse_w = prog_w * 0.56;
-    ui.rounded(cx - pulse_w * 0.5, prog_y, pulse_w, 4.0, 2.0, accent);
-    ui.finish();
 }
 
 /// The console's last lines at the bottom left, over any loading screen: long
@@ -2123,6 +2145,7 @@ impl ThemePreset {
 
     pub fn label(self) -> &'static str {
         match self {
+            Self::ObsidianViolet if cfg!(target_os = "ios") => "ZRAZEFINE",
             Self::ObsidianViolet => "Obsidian Violet",
             Self::CyberCyan => "Cyber Cyan",
             Self::EmeraldForest => "Emerald Forest",
@@ -2136,6 +2159,7 @@ impl ThemePreset {
 
     pub fn subtitle(self) -> &'static str {
         match self {
+            Self::ObsidianViolet if cfg!(target_os = "ios") => "Monochrome glass",
             Self::ObsidianViolet => "Signature Horizon dark violet",
             Self::CyberCyan => "Deep slate with electric cyan",
             Self::EmeraldForest => "Woodland moss with emerald mint",
@@ -2494,7 +2518,11 @@ impl LauncherThemeConfig {
             self.appearance == ThemeAppearance::Light || preset_light
         };
 
-        let mut bg_rgb = if self.preset == ThemePreset::Custom {
+        // Old installations may still carry the previous violet preset's saved colours.
+        let brand = cfg!(target_os = "ios") && self.preset == ThemePreset::ObsidianViolet;
+        let mut bg_rgb = if brand {
+            if is_light { 0xf2f2f2 } else { def_bg }
+        } else if self.preset == ThemePreset::Custom {
             parse_hex_color(&self.custom_bg_hex).unwrap_or(def_bg)
         } else if is_light && self.preset != ThemePreset::DaylightFrost {
             blend_rgb(0xF4F2FA, def_acc, 0.06)
@@ -2509,7 +2537,11 @@ impl LauncherThemeConfig {
             bg_rgb = 0x13111C;
         }
 
-        let mut accent_rgb = parse_hex_color(&self.custom_accent_hex).unwrap_or(def_acc);
+        let mut accent_rgb = if brand {
+            if is_light { 0x252525 } else { def_acc }
+        } else {
+            parse_hex_color(&self.custom_accent_hex).unwrap_or(def_acc)
+        };
         // Protect accent legibility against background
         if is_light && rgb_luminance(accent_rgb) > 0.72 {
             accent_rgb = blend_rgb(accent_rgb, 0x1E1638, 0.45);
@@ -2520,7 +2552,11 @@ impl LauncherThemeConfig {
         let surf_rgb = if is_light {
             blend_rgb(bg_rgb, 0xFFFFFF, 0.72)
         } else {
-            let candidate = parse_hex_color(&self.custom_surface_hex).unwrap_or(def_surf);
+            let candidate = if brand {
+                def_surf
+            } else {
+                parse_hex_color(&self.custom_surface_hex).unwrap_or(def_surf)
+            };
             if rgb_luminance(candidate) > 0.55 {
                 blend_rgb(bg_rgb, 0xFFFFFF, 0.07)
             } else {

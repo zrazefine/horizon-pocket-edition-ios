@@ -965,7 +965,16 @@ fn plate(ui: &mut Ui<'_>, rect: [f32; 4], text: &str, lit: bool) {
     } else {
         (color::raised(), color::text())
     };
-    ui.rounded(rect[0], rect[1], rect[2], rect[3], 10.0, fill);
+    let radius = if cfg!(target_os = "ios") { 18.0 } else { 10.0 };
+    ui.rounded(rect[0], rect[1], rect[2], rect[3], radius, fill);
+    if cfg!(target_os = "ios") {
+        let edge = if lit {
+            color::WHITE
+        } else {
+            color::hex(0x454545, 255)
+        };
+        ui.border(rect[0], rect[1], rect[2], rect[3], radius, edge);
+    }
     label(ui, rect, ink, text);
 }
 
@@ -1170,7 +1179,11 @@ fn draw_list(
         let project = &rows[i];
         let y = top + at as f32 * ROW_H - scrolled;
         let row = ROW_H - ROW_GAP;
-        ui.rounded(MARGIN, y, row_w, row, 12.0, color::raised());
+        let radius = if cfg!(target_os = "ios") { 20.0 } else { 12.0 };
+        ui.rounded(MARGIN, y, row_w, row, radius, color::raised());
+        if cfg!(target_os = "ios") {
+            ui.border(MARGIN, y, row_w, row, radius, color::hex(0x343434, 255));
+        }
         // Horizon PE: what kind of mod it is has a tag of its own, on the next line.
         let title = project.title.clone();
         picture(
@@ -1345,7 +1358,11 @@ fn draw_local_list(
         let item = rows[i];
         let y = top + i as f32 * ROW_H - scrolled;
         let row = ROW_H - ROW_GAP;
-        ui.rounded(MARGIN, y, row_w, row, 12.0, color::raised());
+        let radius = if cfg!(target_os = "ios") { 20.0 } else { 12.0 };
+        ui.rounded(MARGIN, y, row_w, row, radius, color::raised());
+        if cfg!(target_os = "ios") {
+            ui.border(MARGIN, y, row_w, row, radius, color::hex(0x343434, 255));
+        }
         let key = local_picture_key(item);
         picture(ui, shared, key.as_deref(), y, &item.title, pictures);
         let title = fitted(ui, Face::Semibold, TITLE_TEXT, text_w, &item.title);
@@ -1417,7 +1434,11 @@ fn draw_head(ui: &mut Ui<'_>, card: &Catalog, edge: f32, drawn: &mut Vec<([f32; 
         MARGIN,
         8.0,
         color::text(),
-        "Catalog",
+        if cfg!(target_os = "ios") {
+            "ZRAZEFINE / Catalog"
+        } else {
+            "Catalog"
+        },
     );
     button(
         ui,
@@ -1453,22 +1474,27 @@ fn draw_head(ui: &mut Ui<'_>, card: &Catalog, edge: f32, drawn: &mut Vec<([f32; 
         x += width + 8.0;
     }
     let search = [x + 4.0, SHELF_Y, (edge - x - 4.0).max(120.0), SHELF_H];
+    let radius = if cfg!(target_os = "ios") { 18.0 } else { 10.0 };
     ui.rounded(
         search[0],
         search[1],
         search[2],
         search[3],
-        10.0,
+        radius,
         color::raised(),
     );
-    if card.typing {
+    if card.typing || cfg!(target_os = "ios") {
         ui.border(
             search[0],
             search[1],
             search[2],
             search[3],
-            10.0,
-            color::ACCENT,
+            radius,
+            if card.typing {
+                color::ACCENT
+            } else {
+                color::border()
+            },
         );
     }
     let hint = if card.view_installed {

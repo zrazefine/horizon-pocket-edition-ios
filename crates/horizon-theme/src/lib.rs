@@ -421,6 +421,21 @@ pub const DARK: Palette = Palette {
     dark: true,
 };
 
+/// The iOS client's monochrome palette. Semantic warnings retain their colours.
+pub const ZRAZEFINE_DARK: Palette = Palette {
+    page: 0x0b0b0b,
+    plate_soft: 0x1d1d1d,
+    plate: 0x292929,
+    surface: 0x181818,
+    rule: 0x3a3a3a,
+    ink: 0xf5f5f5,
+    ink_soft: 0xc5c5c5,
+    muted: 0xa6a6a6,
+    accent: 0xf5f5f5,
+    on_accent: 0x111111,
+    ..DARK
+};
+
 /// The launcher's and the website's blocky look ("Blocks" in `docs/design-system.md`): stone-dark
 /// (or lavender-light) neutrals with a violet cast, panels with a dark outline, a light bevel on top
 /// and a darker lip below, and the violet `face` of the one big action. The game's menus keep

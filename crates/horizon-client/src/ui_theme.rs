@@ -45,7 +45,10 @@ pub(crate) fn set_preference(dir: &Path, key: &str, value: Option<&str>) {
 /// translucent plates the overlays draw over the game.
 pub mod color {
     use horizon_client_render::menu_style::{self, OverlayColours};
+    #[cfg(not(target_os = "ios"))]
     use horizon_theme::DARK as P;
+    #[cfg(target_os = "ios")]
+    use horizon_theme::ZRAZEFINE_DARK as P;
     pub use menu_style::hud_colour as hex;
     fn p() -> &'static OverlayColours {
         &menu_style::get().overlay

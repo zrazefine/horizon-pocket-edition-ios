@@ -493,6 +493,33 @@ pub fn read_lang_file(bytes: &[u8], map: &mut HashMap<String, String>) {
     }
 }
 
+// Match complete brand words, not names such as Horizontal or ViaHorizon.
+fn ios_brand_text(text: &str) -> String {
+    let mut result = text
+        .replace("Horizon Pocket Edition", "ZRAZEFINE")
+        .replace("Horizon PE", "ZRAZEFINE");
+    for brand in ["Horizon", "Starling"] {
+        let mut next = String::new();
+        let mut start = 0;
+        for (at, _) in result.match_indices(brand) {
+            let end = at + brand.len();
+            let before = result[..at].chars().next_back();
+            let after = result[end..].chars().next();
+            if before.is_some_and(|c| c.is_alphanumeric() || c == '-')
+                || after.is_some_and(|c| c.is_alphanumeric() || c == '-')
+            {
+                continue;
+            }
+            next.push_str(&result[start..at]);
+            next.push_str("ZRAZEFINE");
+            start = end;
+        }
+        next.push_str(&result[start..]);
+        result = next;
+    }
+    result
+}
+
 impl Language {
     /// A language holding only `entries` (key, template), as `code`: the part of the current
     /// language a text needs, carried where no language is loaded.
@@ -509,13 +536,20 @@ impl Language {
     pub fn load(sources: &[&dyn ResourceSource], code: &str) -> Self {
         let crate_files = CRATE_FILES.get().copied().unwrap_or_default();
         let mut language = Self::load_with(sources, code, crate_files);
-        // iOS: this port is Horizon Pocket Edition, which the strings that name the app say;
-        // the credits keep naming Starling.
+        // Brand the iOS interface after all resource-pack translations have been loaded.
+        // Leave upstream attribution, registry names, and network service labels intact.
         if cfg!(target_os = "ios") {
             for (key, value) in &mut language.map {
-                if !key.starts_with("starling.credits") && value.contains("Starling") {
-                    *value = value.replace("Starling", "Horizon PE");
+                if key.starts_with("starling.credits")
+                    || key.starts_with("horizon.plain.")
+                    || key.starts_with("horizon.extras.horizon_")
+                    || key.starts_with("horizon.extras.cosmetics_")
+                    || key.starts_with("horizon.mods.browse.")
+                    || key == "horizon.pages.mods.tooltip"
+                {
+                    continue;
                 }
+                *value = ios_brand_text(value);
             }
         }
         language
@@ -798,6 +832,18 @@ mod tests {
             self.0.get(path).cloned()
         }
     }
+    #[test]
+    fn ios_brand_keeps_compound_names() {
+        assert_eq!(
+            ios_brand_text("Настройки Horizon... / Horizon PE / Starling"),
+            "Настройки ZRAZEFINE... / ZRAZEFINE / ZRAZEFINE"
+        );
+        assert_eq!(
+            ios_brand_text("Horizontal / ViaHorizon / Distant Horizons"),
+            "Horizontal / ViaHorizon / Distant Horizons"
+        );
+    }
+
     #[test]
     fn bundled_horizon_strings_follow_the_language() {
         // No prepared resources at all: the namespace is compiled in.
