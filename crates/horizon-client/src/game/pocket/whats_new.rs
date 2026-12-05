@@ -250,7 +250,7 @@ impl Game<'_> {
         let (x, y) = ((w - card_w) / 2.0, ((h - card_h) / 2.0).max(8.0));
         ui.rounded(x, y, card_w, card_h, 24.0, color::hex(0x161616, 255));
         ui.border(x, y, card_w, card_h, 24.0, color::border());
-        let title = format!("What's new in {}", notes.version);
+        let title = format!("ZRAZEFINE / {}", notes.version);
         ui.text(
             Face::Semibold,
             TITLE[0],

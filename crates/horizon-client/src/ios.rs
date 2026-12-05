@@ -195,7 +195,7 @@ pub fn install() {
         } else {
             2390
         };
-        log::info!("Horizon: iOS device memory {ram} bytes; estimated performance clock {mhz} MHz");
+        log::info!("ZRAZEFINE: iOS device memory {ram} bytes; estimated performance clock {mhz} MHz");
         crate::system_stats::set_device(ram, mhz);
     }
 }
@@ -213,10 +213,10 @@ pub fn put_in_inbox(path: &Path) {
         .and_then(|()| std::fs::copy(path, &part))
         .and_then(|_| std::fs::rename(&part, &done));
     match copied {
-        Ok(()) => log::info!("Horizon: {} is in the import inbox", done.display()),
+        Ok(()) => log::info!("ZRAZEFINE: {} is in the import inbox", done.display()),
         Err(e) => {
             log::warn!(
-                "Horizon: {} did not reach the import inbox: {e}",
+                "ZRAZEFINE: {} did not reach the import inbox: {e}",
                 path.display()
             );
             let _ = std::fs::remove_file(&part);
@@ -240,7 +240,7 @@ pub fn import_horizon_android() -> bool {
             for folder in folders {
                 let brought = bring_horizon(&folder, 0);
                 log::info!(
-                    "Horizon: {brought} worlds and packs from {} on their way",
+                    "ZRAZEFINE: {brought} worlds and packs from {} on their way",
                     folder.display()
                 );
             }
@@ -320,11 +320,11 @@ fn zip_to_inbox(folder: &Path) -> std::io::Result<()> {
     })();
     match result.and_then(|()| std::fs::rename(&part, inbox.join(format!("{name}.zip")))) {
         Ok(()) => {
-            log::info!("Horizon: {name} is in the import inbox");
+            log::info!("ZRAZEFINE: {name} is in the import inbox");
             Ok(())
         }
         Err(e) => {
-            log::warn!("Horizon: {name} did not reach the import inbox: {e}");
+            log::warn!("ZRAZEFINE: {name} did not reach the import inbox: {e}");
             let _ = std::fs::remove_file(&part);
             Err(e)
         }
@@ -382,13 +382,13 @@ fn seal_key() -> Option<[u8; 32]> {
             match horizon_gamecontroller::keychain_set(SECRETS, SEAL_KEY, &key) {
                 Ok(()) => Some(key),
                 Err(status) => {
-                    log::warn!("Horizon: the Keychain kept no key (OSStatus {status})");
+                    log::warn!("ZRAZEFINE: the Keychain kept no key (OSStatus {status})");
                     None
                 }
             }
         }
         Err(status) => {
-            log::warn!("Horizon: the Keychain gave no key (OSStatus {status})");
+            log::warn!("ZRAZEFINE: the Keychain gave no key (OSStatus {status})");
             None
         }
     }

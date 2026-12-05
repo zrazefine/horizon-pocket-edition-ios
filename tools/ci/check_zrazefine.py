@@ -10,7 +10,7 @@ def read(path):
 
 project = read("packaging/ios/project.yml")
 assert "PRODUCT_BUNDLE_IDENTIFIER: com.zrazefine.minecraft" in project
-assert "MARKETING_VERSION: 1.0.0" in project or "MARKETING_VERSION:" in project
+assert "MARKETING_VERSION:" in project
 assert "IPHONEOS_DEPLOYMENT_TARGET: 15.0" in project
 with (ROOT / "packaging/ios/GameInfo.plist").open("rb") as stream:
     info = plistlib.load(stream)
@@ -22,4 +22,7 @@ assert "ZRAZEFINE/resourcepacks" in pack
 assert "Horizon PE/resourcepacks" not in pack
 assert 'format!("{brand} {} (Rust)"' in read("crates/horizon-client/src/title/draw.rs")
 assert "ZRAZEFINE-iOS.ipa" in read(".github/workflows/ios.yml")
+notes = read("crates/horizon-client/src/game/pocket/whats_new.rs")
+assert 'format!("ZRAZEFINE / {}"' in notes
+assert "What's new in {}" not in notes
 print("ZRAZEFINE iOS public branding: OK")

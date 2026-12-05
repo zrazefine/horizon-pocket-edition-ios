@@ -98,7 +98,12 @@ impl Entry {
     fn horizon() -> Self {
         Self {
             id: "horizon".into(),
-            name: "Horizon".into(),
+            name: if cfg!(target_os = "ios") {
+                "ZRAZEFINE"
+            } else {
+                "Horizon"
+            }
+            .into(),
             version: horizon_core::release::VERSION.into(),
             authors: "Ludovic Marie and the Horizon contributors".into(),
             license: "MIT".into(),
