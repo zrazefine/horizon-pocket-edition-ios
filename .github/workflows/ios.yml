@@ -284,6 +284,8 @@ jobs:
           hdiutil attach "$RUNNER_TEMP/prep.sparseimage" > /dev/null
           python3 tools/ios_prepare.py --java-home "$JAVA_HOME" \
             --minecraft .local/ios-cache/minecraft --work /Volumes/StarlingPrep/work
+      - name: Generate ZRAZEFINE app icons
+        run: python3 tools/ci/zrazefine_icons.py
       - name: Bundle it
         env:
           OLDER_MODS: ${{ inputs.older_mods }}

@@ -342,12 +342,12 @@ fn mb(bytes: u64) -> String {
 
 /// The setup's title, with the app's name (`APP_NAME`).
 const SET_UP: &str = if cfg!(target_os = "ios") {
-    "Set up Horizon PE"
+    "Set up ZRAZEFINE"
 } else {
     "Set up Starling"
 };
 const STARTING: &str = if cfg!(target_os = "ios") {
-    "Starting Horizon PE"
+    "Starting ZRAZEFINE"
 } else {
     "Starting Starling"
 };
@@ -571,6 +571,7 @@ fn buttons(step: &Step) -> Vec<(String, Action)> {
             (tr("setup.offline_title"), Action::Offline),
         ],
         step if waiting(step) => vec![
+            #[cfg(not(target_os = "ios"))]
             literal("Go fishing", Action::Fish),
             literal("Settings", Action::Settings),
         ],
@@ -727,7 +728,7 @@ impl Loading {
         let mut ui = Ui::new(atlas, batch, (-1.0, -1.0));
         let (w, h) = (ui.w, ui.h);
         if let Some(form) = &self.setup.form {
-            ui.fill(0., 0., w, h, color::bg());
+            ui.fill(0., 0., w, h, if cfg!(target_os = "ios") { color::hex(0x080808, 255) } else { color::bg() });
             let mut drawn = [None; 5];
             #[cfg(any(target_os = "android", target_os = "ios"))]
             let available_h =
@@ -752,11 +753,11 @@ impl Loading {
             return;
         }
         let now = Instant::now();
-        let pond = (waiting(&step) && self.setup.fishing_open).then_some([0.0, 0.0, w, h]);
+        let pond = (!cfg!(target_os = "ios") && waiting(&step) && self.setup.fishing_open).then_some([0.0, 0.0, w, h]);
         if pond.is_some() {
             self.setup.fishing.draw_water(&mut ui, w, h, now);
         } else {
-            ui.fill(0.0, 0.0, w, h, color::bg());
+            ui.fill(0.0, 0.0, w, h, if cfg!(target_os = "ios") { color::hex(0x080808, 255) } else { color::bg() });
         }
         // Out fishing, the card only says how far it is; Back is in the corner.
         let actions = if pond.is_some() {
@@ -781,12 +782,13 @@ impl Loading {
         };
         let bar = fraction(&step);
         let button_h = 40.0;
-        let mut card_h = pad + 26.0 + 12.0 + lines.len() as f32 * 21.0;
+        let brand_h = if cfg!(target_os = "ios") { 36.0 } else { 0.0 };
+        let mut card_h = brand_h + pad + 26.0 + 12.0 + lines.len() as f32 * 21.0;
         if code.is_some() {
             card_h += 52.0;
         }
         if bar.is_some() {
-            card_h += 22.0;
+            card_h += if cfg!(target_os = "ios") { 40.0 } else { 22.0 };
         }
         if let Some(note) = &note {
             card_h += 8.0 + note.len() as f32 * 18.0;
@@ -805,14 +807,19 @@ impl Loading {
             ((w - card_w) / 2.0, ((h - card_h) / 2.0).max(8.0))
         };
         let card = if pond.is_some() {
-            color::with_alpha(color::bg(), 0.88)
+            color::with_alpha(if cfg!(target_os = "ios") { color::hex(0x080808, 255) } else { color::bg() }, 0.88)
         } else {
-            color::bg()
+            if cfg!(target_os = "ios") { color::hex(0x080808, 255) } else { color::bg() }
         };
-        ui.rounded(x, y, card_w, card_h, 14.0, card);
-        ui.border(x, y, card_w, card_h, 14.0, color::border());
-        ui.text(Face::Semibold, 18.0, x + pad, y + pad, color::text(), title);
-        let mut ty = y + pad + 26.0 + 12.0;
+        let radius = if cfg!(target_os = "ios") { 24.0 } else { 14.0 };
+        let card = if cfg!(target_os = "ios") { color::hex(0x1b1b1b, 232) } else { card };
+        ui.rounded(x, y, card_w, card_h, radius, card);
+        ui.border(x, y, card_w, card_h, radius, color::hex(0x666666, 155));
+        if cfg!(target_os = "ios") {
+            ui.text(Face::Semibold, 20.0, x + pad, y + pad, color::WHITE, "Z  ZRAZEFINE");
+        }
+        ui.text(Face::Semibold, 18.0, x + pad, y + pad + brand_h, color::text(), title);
+        let mut ty = y + pad + brand_h + 26.0 + 12.0;
         for line in &lines {
             ui.text(Face::Regular, 14.0, x + pad, ty, color::MUTED, line);
             ty += 21.0;
@@ -837,9 +844,13 @@ impl Loading {
                 inner * done.clamp(0.0, 1.0),
                 8.0,
                 4.0,
-                color::ACCENT,
+                if cfg!(target_os = "ios") { color::WHITE } else { color::ACCENT },
             );
             ty += 16.0;
+            if cfg!(target_os = "ios") {
+                ui.text(Face::Regular, 12.0, x + pad, ty, color::WHITE, &format!("{:.0}%", done.clamp(0.0, 1.0) * 100.0));
+                ty += 18.0;
+            }
         }
         if let Some(note) = &note {
             ty += 8.0;
@@ -872,7 +883,7 @@ impl Loading {
                     _ => i == 0,
                 };
                 let (fill, ink) = if primary {
-                    (color::ACCENT, color::ON_ACCENT)
+                    (if cfg!(target_os = "ios") { color::WHITE } else { color::ACCENT }, if cfg!(target_os = "ios") { color::hex(0x080808, 255) } else { color::ON_ACCENT })
                 } else {
                     (color::raised(), color::text())
                 };
@@ -912,7 +923,7 @@ impl Loading {
                 rect[2],
                 rect[3],
                 18.0,
-                color::with_alpha(color::bg(), 0.88),
+                color::with_alpha(if cfg!(target_os = "ios") { color::hex(0x080808, 255) } else { color::bg() }, 0.88),
             );
             ui.text_centered(
                 Face::Semibold,
@@ -1162,7 +1173,7 @@ impl Loading {
                     log::warn!("Horizon: no file picker to import resources with");
                 }
             }
-            Action::Fish => self.setup.fishing_open = true,
+            Action::Fish => self.setup.fishing_open = !cfg!(target_os = "ios"),
             Action::Back => {
                 self.setup.fishing.release(Instant::now());
                 self.setup.fishing_open = false;

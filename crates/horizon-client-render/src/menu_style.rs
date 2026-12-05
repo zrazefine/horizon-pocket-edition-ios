@@ -135,6 +135,21 @@ static STYLE: OnceLock<MenuStyle> = OnceLock::new();
 /// Give the menus their look: call it once at startup. A second call keeps the first look and
 /// returns false.
 pub fn install(style: MenuStyle) -> bool {
+    #[cfg(target_os = "ios")]
+    let style = MenuStyle {
+        settings: SettingsColours {
+            page: 0x080808,
+            ink: 0xffffff,
+            ink_soft: 0xd0d0d0,
+            muted: 0xa6a6a6,
+            outline: 0x101010,
+            accent: 0xffffff,
+            face: 0x383838,
+            face_hover: 0x555555,
+            ..style.settings
+        },
+        ..style
+    };
     STYLE.set(style).is_ok()
 }
 

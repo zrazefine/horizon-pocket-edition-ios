@@ -1,12 +1,15 @@
-> **Experimental iOS 15 fork:** the deployment target is lowered to iOS 15.0. The Rust executable and Info.plist are checked in CI. Runtime compatibility, especially on A9/A10 devices, is not yet verified. Pushes to main automatically retain the unsigned IPA as an artifact when GitHub Actions is enabled. The release links below are upstream iOS 16+ builds. For this fork's unsigned test IPA, see [Actions → ios](https://github.com/zrazefine/horizon-pocket-edition-ios/actions/workflows/ios.yml).
+<p align="center"><img width="112" src="docs/zrazefine-mark.svg" alt="ZRAZEFINE logo"></p>
+<h1 align="center">ZRAZEFINE</h1>
+<p align="center">An independent iOS 15+ fork of Horizon Pocket Edition.</p>
+<p align="center"><a href="https://github.com/zrazefine/horizon-pocket-edition-ios/actions/workflows/ios.yml">iOS builds</a> · <a href="https://t.me/onetoller">Telegram</a> · <a href="https://youtube.com/@onezraze">YouTube</a></p>
 
-<h1 align="center">Horizon Pocket Edition</h1>
+> The previous build was reported working on iPadOS 15.5 (iPad 9). New UI changes require a fresh build and device test. Other devices are not verified. Upstream release links below may require iOS 16+.
 
 <p align="center"><b>Minecraft: Java Edition 26.3 on iPhone and iPad.</b><br>Native. No Java, no emulation.</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Minecraft-Java%2026.3-5D9C3F" alt="Minecraft Java 26.3">
-  <img src="https://img.shields.io/badge/iOS%20%26%20iPadOS-16%2B-1C1C1E?logo=apple&logoColor=white" alt="iOS and iPadOS 16 or newer">
+  <img src="https://img.shields.io/badge/iOS%20%26%20iPadOS-15%2B-1C1C1E?logo=apple&logoColor=white" alt="iOS and iPadOS 15 or newer">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3B2F7E" alt="MIT license"></a>
 </p>
 

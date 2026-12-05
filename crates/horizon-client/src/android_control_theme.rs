@@ -2150,6 +2150,9 @@ impl ThemePreset {
     /// Returns `(bg_rgb, surface_rgb, accent_rgb, grad_start_rgb, grad_mid_rgb, grad_end_rgb, is_light)`
     pub fn palette_rgb(self) -> (u32, u32, u32, u32, u32, u32, bool) {
         match self {
+            Self::ObsidianViolet | Self::Custom if cfg!(target_os = "ios") => (
+                0x101010, 0x292929, 0xF5F5F5, 0x101010, 0x242424, 0x080808, false,
+            ),
             Self::ObsidianViolet | Self::Custom => (
                 0x13111C, 0x1D192B, 0x9A7BFF, 0x161129, 0x1E1638, 0x0E0C16, false,
             ),
@@ -2299,13 +2302,13 @@ impl Default for LauncherThemeConfig {
             preset: ThemePreset::ObsidianViolet,
             appearance: ThemeAppearance::Dark,
             background_mode: BackgroundMode::Solid,
-            custom_bg_hex: "#13111C".into(),
-            custom_surface_hex: "#1D192B".into(),
-            custom_accent_hex: "#9A7BFF".into(),
+            custom_bg_hex: if cfg!(target_os = "ios") { "#101010" } else { "#13111C" }.into(),
+            custom_surface_hex: if cfg!(target_os = "ios") { "#292929" } else { "#1D192B" }.into(),
+            custom_accent_hex: if cfg!(target_os = "ios") { "#F5F5F5" } else { "#9A7BFF" }.into(),
             gradient_direction: GradientDirection::DiagonalDown,
-            gradient_start_hex: "#1A1333".into(),
-            gradient_mid_hex: "#131A2E".into(),
-            gradient_end_hex: "#0D0B14".into(),
+            gradient_start_hex: if cfg!(target_os = "ios") { "#101010" } else { "#1A1333" }.into(),
+            gradient_mid_hex: if cfg!(target_os = "ios") { "#242424" } else { "#131A2E" }.into(),
+            gradient_end_hex: if cfg!(target_os = "ios") { "#080808" } else { "#0D0B14" }.into(),
             gradient_mid_pos: 0.50,
             use_three_stops: true,
         }
@@ -2556,12 +2559,12 @@ impl LauncherThemeConfig {
             blend_rgb(surf_rgb, 0xFFFFFF, 0.28)
         };
         let on_accent_rgb = if rgb_luminance(accent_rgb) > 0.48 {
-            0x140E26
+            if cfg!(target_os = "ios") { 0x101010 } else { 0x140E26 }
         } else {
             0xFFFFFF
         };
-        let text_primary_rgb = if is_light { 0x1A1626 } else { 0xF5F2FC };
-        let text_muted_rgb = if is_light { 0x5E5675 } else { 0xA39BBF };
+        let text_primary_rgb = if cfg!(target_os = "ios") { if is_light { 0x111111 } else { 0xF5F5F5 } } else if is_light { 0x1A1626 } else { 0xF5F2FC };
+        let text_muted_rgb = if cfg!(target_os = "ios") { if is_light { 0x555555 } else { 0xB0B0B0 } } else if is_light { 0x5E5675 } else { 0xA39BBF };
 
         // Solid fallback even if gradient mode is active
         let solid_fallback_rgb = if self.background_mode == BackgroundMode::Gradient {
