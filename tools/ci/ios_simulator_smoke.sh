@@ -36,7 +36,7 @@ if [ "${1:-}" = --boot ]; then
 fi
 app=$1
 catalog_mods=${2:-}
-bundle=dev.horizon.pocketedition
+bundle=com.zrazefine.minecraft
 echo "Simulator: $device"
 # Already started (--boot) or not: either way it is waited for until it has.
 xcrun simctl boot "$device" || true

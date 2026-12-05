@@ -139,6 +139,21 @@ const EARLIER_1_1_3: Earlier = Earlier {
 
 const NOTES: &[Notes] = &[
     Notes {
+        version: "1.0.0",
+        controls: &["Open the Z menu for touch controls and quick settings."],
+        new: &[
+            "ZRAZEFINE introduces its own monochrome identity and application icon.",
+            "Minecraft Java Edition 26.3, running natively in Rust.",
+            "Independent iOS 15+ builds and a dedicated download page.",
+        ],
+        fixed: &[
+            "The catalog and client menus use the new monochrome theme.",
+            "Updated application labels and resource-pack folder instructions.",
+        ],
+        earlier: &[],
+        mods_list: false,
+    },
+    Notes {
         version: "1.1.4",
         // A fix alone: the card has no Controls or New part.
         controls: &[],
@@ -379,7 +394,7 @@ mod tests {
         assert_eq!(notes.version, "1.1.0");
         assert!(due("1.1.0", Some("1.0.0")).is_some(), "an update");
         assert!(due("1.1.0", Some("1.1.0\n")).is_none(), "seen");
-        assert!(due("1.0.0", None).is_none(), "a version without notes");
+        assert!(due("1.0.0", None).is_some(), "ZRAZEFINE first release");
         assert!(due("", None).is_none());
         // Each release has its own: an app of 1.1.0 that updates reads 1.1.1's.
         assert_eq!(

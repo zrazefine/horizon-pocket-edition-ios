@@ -292,7 +292,7 @@ fn ask(service: &str, path: &str, body: Option<&str>) -> Result<(String, State),
         None => ureq::get(&url),
     }
     .timeout(Duration::from_secs(30))
-    .set("User-Agent", "HorizonPE");
+    .set("User-Agent", "ZRAZEFINE");
     let response = match body {
         Some(body) => request
             .set("Content-Type", "application/json")
@@ -374,7 +374,7 @@ fn ask_stop(service: &str, key: &str, device: &str) -> Option<Stop> {
     let url = format!("{service}/v1/build/{key}/cancel");
     let response = ureq::post(&url)
         .timeout(Duration::from_secs(30))
-        .set("User-Agent", "HorizonPE")
+        .set("User-Agent", "ZRAZEFINE")
         .set("Content-Type", "application/json")
         .send_string(&mod_builds::stop_request(device))
         .ok()?;
@@ -624,7 +624,7 @@ fn follow(shared: Arc<Mutex<Shared>>, service: &'static str, device: String) {
 
 /// The build's artifact (`size` bytes, a zip holding the .ipa) downloaded through the service,
 /// which answers with GitHub's own short-lived link, and its .ipa taken out into [`builds_dir`]
-/// as `HorizonPE-mods-<key>.ipa`.
+/// as `ZRAZEFINE-mods-<key>.ipa`.
 fn download(
     service: &str,
     key: &str,
@@ -644,7 +644,7 @@ fn download(
         .build();
     let response = agent
         .get(&format!("{service}/v1/build/{key}/ipa"))
-        .set("User-Agent", "HorizonPE")
+        .set("User-Agent", "ZRAZEFINE")
         .call()
         .map_err(|e| e.to_string())?;
     let zip_path = dir.join("build.zip");
@@ -672,7 +672,7 @@ fn download(
     if done > LARGEST_ARTIFACT {
         return Err("more than a build".to_owned());
     }
-    let ipa = dir.join(format!("HorizonPE-mods-{key}.ipa"));
+    let ipa = dir.join(format!("ZRAZEFINE-mods-{key}.ipa"));
     let archive = std::fs::File::open(&zip_path).map_err(|e| e.to_string())?;
     let mut archive = zip::ZipArchive::new(archive).map_err(|e| e.to_string())?;
     let mut found = None;

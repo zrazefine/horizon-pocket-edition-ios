@@ -124,7 +124,7 @@ const NO_INSTALLER: &str = if cfg!(target_os = "ios") {
 /// What GitHub's API serves at `url` (a repository's latest release, or its releases).
 fn latest(url: &str, current: &str) -> Result<serde_json::Value, String> {
     let client = if cfg!(target_os = "ios") {
-        "HorizonPE"
+        "ZRAZEFINE"
     } else {
         "Starling"
     };

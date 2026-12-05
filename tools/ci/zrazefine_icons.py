@@ -26,8 +26,15 @@ def render(n):
         rows.append(0)
         for x in range(n):
             hits = sum(inside((x+(a+0.5)/2)*1024/n,(y+(b+0.5)/2)*1024/n) for a in range(2) for b in range(2))
-            v = round(8 + 247 * hits/4)
-            rows.extend((v,v,v))
+            u = (x + 0.5) / n
+            t = (y + 0.5) / n
+            # A bright brushed-metal field gives the dark monogram a visible silhouette
+            # even on a black iOS home screen. All artwork is opaque RGB.
+            glow = max(0.0, 1.0 - ((u - 0.30) ** 2 + (t - 0.18) ** 2) * 2.2)
+            background = 156 + 74 * glow + 12 * (1.0 - t)
+            foreground = 18 + 34 * t
+            v = round(background + (foreground - background) * hits / 4)
+            rows.extend((v, v, v))
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR",struct.pack(">IIBBBBB",n,n,8,2,0,0,0)) + chunk(b"IDAT",zlib.compress(rows,9)) + chunk(b"IEND",b"")
 
 def main():

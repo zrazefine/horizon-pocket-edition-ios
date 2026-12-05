@@ -1,0 +1,46 @@
+name: ZRAZEFINE Release
+on:
+  workflow_run:
+    workflows: [ios]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: zrazefine-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified standard build
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          pattern: zrazefine-ios15-*
+          merge-multiple: true
+          path: dist
+      - name: Publish IPA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+          RUN: ${{ github.event.workflow_run.run_number }}
+        run: |
+          set -euo pipefail
+          test -s dist/ZRAZEFINE-iOS.ipa
+          version=$(python3 -c 'import zipfile,plistlib; z=zipfile.ZipFile("dist/ZRAZEFINE-iOS.ipa"); p=plistlib.loads(z.read("Payload/HorizonPE.app/Info.plist")); assert p["CFBundleIdentifier"]=="com.zrazefine.minecraft"; assert p["MinimumOSVersion"]=="15.0"; print(p["CFBundleShortVersionString"])')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          if gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then
+            tag="build-$RUN"
+            if ! gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then
+              gh release create "$tag" --repo "$REPO" --target "$COMMIT" --title "ZRAZEFINE $version · build $RUN" --notes "Unsigned iOS 15+ development build." --prerelease
+            fi
+          else
+            gh release create "$tag" --repo "$REPO" --target "$COMMIT" --title "ZRAZEFINE $version" --notes "Unsigned iOS 15+ client. Minecraft Java Edition 26.3. Back up your previous app's worlds before installing." --latest
+          fi
+          gh release upload "$tag" dist/ZRAZEFINE-iOS.ipa --repo "$REPO" --clobber

@@ -248,8 +248,8 @@ impl Game<'_> {
             card.scroll
         };
         let (x, y) = ((w - card_w) / 2.0, ((h - card_h) / 2.0).max(8.0));
-        ui.rounded(x, y, card_w, card_h, 14.0, color::bg());
-        ui.border(x, y, card_w, card_h, 14.0, color::border());
+        ui.rounded(x, y, card_w, card_h, 24.0, color::hex(0x161616, 255));
+        ui.border(x, y, card_w, card_h, 24.0, color::border());
         let title = format!("What's new in {}", notes.version);
         ui.text(
             Face::Semibold,
@@ -354,7 +354,7 @@ impl Game<'_> {
             button[0] + button[2] / 2.0,
             button[1] + (button[3] - 18.0) / 2.0 - 2.0,
             color::ON_ACCENT,
-            "Got it",
+            "Continue",
         );
         ui.finish();
         let mut card = card();
@@ -456,7 +456,7 @@ impl Game<'_> {
                         card.mods = false;
                         card.mods_button = None;
                         if let Err(e) = std::fs::write(seen_path(), notes.version) {
-                            log::warn!("Horizon PE: notes of {} show again: {e}", notes.version);
+                            log::warn!("ZRAZEFINE: notes of {} show again: {e}", notes.version);
                         }
                     }
                 }

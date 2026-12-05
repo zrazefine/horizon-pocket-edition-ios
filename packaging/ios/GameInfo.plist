@@ -4,7 +4,7 @@
   Horizon Pocket Edition, "Horizon PE" under its icon (packaging/ios/project.yml's HorizonPE target,
   IOS-SYNC.md): an iOS port of Horizon (Minecraft: Java Edition in Rust) based on Starling, Horizon's Android
   port, drawn with Metal. Its executable, HorizonPE, is the cross-compiled `horizon-ios-game` binary; its
-  bundle identifier is dev.horizon.pocketedition. A separate app from Horizon's iOS app (dev.horizon.game): both
+  bundle identifier is com.zrazefine.minecraft. A separate app from Horizon's iOS app (dev.horizon.game): both
   install side by side, and the setup brings Horizon's worlds over.
 
   There is no principal class, no nib and no storyboard, on purpose: winit's iOS backend passes its own
@@ -12,7 +12,7 @@
   IOS_PATCHES.md) for the one window scene declared below.
 
   UIFileSharingEnabled and LSSupportsOpeningDocumentsInPlace put the game folder (the app's Documents:
-  worlds, packs, mods, options, logs) in the Files app as "Horizon PE", where Android's shared storage has
+  worlds, packs, mods, options, logs) in the Files app as "ZRAZEFINE", where Android's shared storage has
   its Starling folder. The document types are what Starling's Android app opens: its own .starling files,
   Horizon's mods (.hmod, .hnmod), Bedrock packs and worlds, zips (packs, worlds, prepared resources) and
   PNG skins; each goes to the import inbox (crates/horizon-client/src/import.rs).
@@ -59,7 +59,7 @@
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Horizon and Starling content</string>
+			<string>ZRAZEFINE compatible content</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>

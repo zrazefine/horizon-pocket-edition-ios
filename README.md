@@ -25,6 +25,10 @@ ZRAZEFINE is an independent mobile client project focused on iOS 15 compatibilit
 
 ## Download and installation
 
+[Releases](https://github.com/zrazefine/horizon-pocket-edition-ios/releases) · [Project website](https://zrazefine.github.io/horizon-pocket-edition-ios/)
+
+The independent client starts at version **1.0.0** with bundle identifier `com.zrazefine.minecraft`. Back up worlds and settings before moving from the old identifier; iOS treats it as a different app. The latest published IPA is named `ZRAZEFINE-iOS.ipa`.
+
 1. Open [iOS builds](https://github.com/zrazefine/horizon-pocket-edition-ios/actions/workflows/ios.yml).
 2. Select a successful iOS workflow run and download its unsigned IPA artifact.
 3. Extract the artifact ZIP and install the IPA with a compatible sideloading method.
