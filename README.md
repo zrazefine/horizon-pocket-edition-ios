@@ -1,5 +1,6 @@
 <p align="center"><img src="docs/zrazefine-mark.svg" width="104" alt="ZRAZEFINE"></p>
 <h1 align="center">ZRAZEFINE</h1>
+<p align="center"><b>English</b> · <a href="README.ru.md">Русский</a></p>
 <p align="center">Minecraft on iPhone &amp; iPad. Native Rust client.</p>
 <p align="center">
   <img alt="iOS 15+" src="https://img.shields.io/badge/iOS%20%2F%20iPadOS-15%2B-111111?style=flat-square">
@@ -7,7 +8,7 @@
   <img alt="MIT" src="https://img.shields.io/badge/License-MIT-111111?style=flat-square">
 </p>
 <p align="center">
-  <a href="https://github.com/zrazefine/horizon-pocket-edition-ios/actions/workflows/ios.yml"><strong>Download builds</strong></a> ·
+  <a href="https://github.com/zrazefine/Zrazefine-ios/actions/workflows/ios.yml"><strong>Download builds</strong></a> ·
   <a href="https://t.me/onetoller">Telegram</a> ·
   <a href="https://youtube.com/@onezraze">YouTube</a>
 </p>
@@ -25,11 +26,11 @@ ZRAZEFINE is an independent mobile client project focused on iOS 15 compatibilit
 
 ## Download and installation
 
-[Releases](https://github.com/zrazefine/horizon-pocket-edition-ios/releases) · [Project website](https://zrazefine.github.io/horizon-pocket-edition-ios/)
+[Releases](https://github.com/zrazefine/Zrazefine-ios/releases) · [Project website](https://zrazefine.github.io/Zrazefine-ios/)
 
 The independent client starts at version **1.0.0** with bundle identifier `com.zrazefine.minecraft`. Back up worlds and settings before moving from the old identifier; iOS treats it as a different app. The latest published IPA is named `ZRAZEFINE-iOS.ipa`.
 
-1. Open [iOS builds](https://github.com/zrazefine/horizon-pocket-edition-ios/actions/workflows/ios.yml).
+1. Open [iOS builds](https://github.com/zrazefine/Zrazefine-ios/actions/workflows/ios.yml).
 2. Select a successful iOS workflow run and download its unsigned IPA artifact.
 3. Extract the artifact ZIP and install the IPA with a compatible sideloading method.
 4. Launch the app and complete first-run setup.
@@ -38,7 +39,7 @@ The minimum deployment target is iOS/iPadOS 15.0. A previous build was reported 
 
 ## Development
 
-The iOS workflow builds the client and retains the unsigned IPA. Technical implementation notes are in [docs/ios.md](docs/ios.md). Report reproducible problems in [Issues](https://github.com/zrazefine/horizon-pocket-edition-ios/issues).
+The iOS workflow builds the client and retains the unsigned IPA. Technical implementation notes are in [docs/ios.md](docs/ios.md). Report reproducible problems in [Issues](https://github.com/zrazefine/Zrazefine-ios/issues).
 
 ## License and credits
 
