@@ -220,7 +220,18 @@ impl Form {
         let x = (w - cw) / 2.;
         let y = ((available_h - ch) / 2.).max(8.);
         let inner = cw - 32.;
-        ui.rounded(x, y, cw, ch, 22., if cfg!(target_os = "ios") { color::hex(0x1b1b1b, 255) } else { color::bg() });
+        ui.rounded(
+            x,
+            y,
+            cw,
+            ch,
+            22.,
+            if cfg!(target_os = "ios") {
+                color::hex(0x1b1b1b, 255)
+            } else {
+                color::bg()
+            },
+        );
         ui.border(x, y, cw, ch, 14., color::border());
         ui.text(
             Face::Semibold,
@@ -252,7 +263,18 @@ impl Form {
             );
             ui.rounded(rect[0], rect[1], rect[2], rect[3], 6., color::raised());
             if self.focus == Some(i) {
-                ui.border(rect[0], rect[1], rect[2], rect[3], 6., if cfg!(target_os = "ios") { color::WHITE } else { color::ACCENT });
+                ui.border(
+                    rect[0],
+                    rect[1],
+                    rect[2],
+                    rect[3],
+                    6.,
+                    if cfg!(target_os = "ios") {
+                        color::WHITE
+                    } else {
+                        color::ACCENT
+                    },
+                );
             }
             let raw = &self.fields[i].value;
             let shown = if self.kind == Kind::Ely && (i == 2 || (i == 1 && !self.show_password)) {
@@ -323,7 +345,11 @@ impl Form {
                 rect[3],
                 8.,
                 if i == 0 {
-                    if cfg!(target_os = "ios") { color::WHITE } else { color::ACCENT }
+                    if cfg!(target_os = "ios") {
+                        color::WHITE
+                    } else {
+                        color::ACCENT
+                    }
                 } else {
                     color::raised()
                 },
@@ -334,7 +360,11 @@ impl Form {
                 rect[0] + bw / 2.,
                 rect[1] + 9.,
                 if i == 0 {
-                    if cfg!(target_os = "ios") { color::hex(0x080808, 255) } else { color::ON_ACCENT }
+                    if cfg!(target_os = "ios") {
+                        color::hex(0x080808, 255)
+                    } else {
+                        color::ON_ACCENT
+                    }
                 } else {
                     color::text()
                 },

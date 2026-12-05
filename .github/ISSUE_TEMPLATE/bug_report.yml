@@ -1,12 +1,12 @@
 name: Bug report
-description: Something in Horizon Pocket Edition (iOS) does not work as it should.
+description: Something in ZRAZEFINE (iOS) does not work as it should.
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
         Thanks for taking the time. A report with the diagnostic ZIP and the device is the one that gets fixed.
-        Bugs that also happen in Starling on Android or in Horizon on a computer belong to them (links below).
+        Please include the device model, iOS/iPadOS version and ZRAZEFINE build.
   - type: textarea
     id: what
     attributes:
@@ -37,4 +37,4 @@ body:
       label: Diagnostics
       description: |
         Options > Diagnostics > Export, then attach the ZIP here. If the game closed by itself, also attach
-        On My iPhone > Horizon PE > logs > previous-stderr.log from the Files app.
+        On My iPhone > ZRAZEFINE > logs > previous-stderr.log from the Files app.

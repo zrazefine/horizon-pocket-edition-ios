@@ -711,6 +711,9 @@ jobs:
           # Its work is in .local/ios/assets now: the room goes back to the build.
           hdiutil detach /Volumes/StarlingPrep > /dev/null || true
           rm -f "$RUNNER_TEMP/prep.sparseimage"
+      - name: Generate ZRAZEFINE app icons
+        if: ${{ steps.base.outputs.found != 'true' }}
+        run: python3 tools/ci/zrazefine_icons.py
       - name: Bundle the app without mods
         if: ${{ steps.base.outputs.found != 'true' }}
         run: |

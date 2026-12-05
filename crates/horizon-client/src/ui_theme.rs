@@ -754,8 +754,22 @@ fn wordmark(atlas: &HudAtlas, batch: &mut HudBatch) {
     if cfg!(target_os = "ios") {
         let cx = ui.w / 2.0;
         let mark = (ui.h * 0.13).clamp(28.0, 68.0);
-        ui.text_centered(Face::Semibold, mark, cx, (top - mark * 1.65).max(4.0), BOOT_TEXT, "Z");
-        ui.text_centered(Face::Regular, 11.0, cx, top + block + 18.0, BOOT_LOG, "Starting");
+        ui.text_centered(
+            Face::Semibold,
+            mark,
+            cx,
+            (top - mark * 1.65).max(4.0),
+            BOOT_TEXT,
+            "Z",
+        );
+        ui.text_centered(
+            Face::Regular,
+            11.0,
+            cx,
+            top + block + 18.0,
+            BOOT_LOG,
+            "Starting",
+        );
     }
     ui.text_centered(Face::Semibold, size, ui.w / 2.0, top, BOOT_TEXT, name);
     ui.text_centered(

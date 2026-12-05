@@ -3073,9 +3073,21 @@ impl TouchUi {
         let tab_ease = 1.0 - (1.0 - tab_t).powi(3);
 
         let theme = crate::android_control_theme::active_theme();
-        let surface_bg = if cfg!(target_os = "ios") { color::with_alpha(theme.bg_solid, 0.87) } else { theme.bg_solid };
-        let sidebar_bg = if cfg!(target_os = "ios") { color::with_alpha(theme.sidebar_bg, 0.78) } else { theme.sidebar_bg };
-        let card_bg = if cfg!(target_os = "ios") { color::with_alpha(theme.surface, 0.88) } else { theme.surface };
+        let surface_bg = if cfg!(target_os = "ios") {
+            color::with_alpha(theme.bg_solid, 0.87)
+        } else {
+            theme.bg_solid
+        };
+        let sidebar_bg = if cfg!(target_os = "ios") {
+            color::with_alpha(theme.sidebar_bg, 0.78)
+        } else {
+            theme.sidebar_bg
+        };
+        let card_bg = if cfg!(target_os = "ios") {
+            color::with_alpha(theme.surface, 0.88)
+        } else {
+            theme.surface
+        };
         let card_sel = theme.surface_selected;
         let border_c = theme.border;
         let accent = theme.accent;
@@ -3278,7 +3290,13 @@ impl TouchUi {
                 ui.rounded(tr[0], tr[1], tr[2], tr[3], 10.0, accent);
                 ui.rounded(tr[0] - 4.0, tr[1] + 7.0, 3.0, 20.0, 1.5, accent_hi);
             }
-            let fg = if active && cfg!(target_os = "ios") { accent_fg } else if active { text_c } else { muted_c };
+            let fg = if active && cfg!(target_os = "ios") {
+                accent_fg
+            } else if active {
+                text_c
+            } else {
+                muted_c
+            };
             ui.icon(ic, tr[0] + 9.0, tr[1] + 9.0, 15.0, fg);
             ui.text(
                 if active { Face::SemiBold } else { Face::Medium },
